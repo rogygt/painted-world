@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Painted World</title>
+<meta name="description" content="An empty canvas you can walk around in. Where you walk, it paints itself.">
+<meta name="theme-color" content="#ece4d5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%236b4226'/%3E%3Crect x='5' y='5' width='22' height='22' fill='%2379b4ea'/%3E%3Cpath d='M5 20c6-4 12 3 22-2v9H5z' fill='%237fb04a'/%3E%3Ccircle cx='21' cy='11' r='3.4' fill='%23ffe08a'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#ece4d5;color:#3a3140;font:500 17px/1.45 "Avenir Next",Avenir,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+canvas{display:block}
+#c,#wand{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:none}
+#wand{display:none}
+#start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.2vh,26px);padding:20px;cursor:pointer;transition:opacity .9s ease;background:#ece4d5}
+#start.weg{opacity:0;pointer-events:none}
+#titel{width:min(92vw,980px,140vh);height:auto;aspect-ratio:980/330}
+#start p{margin:0;text-align:center}
+#satz{font-size:clamp(17px,2.1vw,24px)}
+#tasten{font-size:clamp(14px,1.4vw,17px);color:#6a5f6c}
+kbd{font:inherit;font-weight:650;color:#3a3140;background:#fbf6ea;border:1.5px solid #3a314055;border-bottom-width:3px;border-radius:6px;padding:.05em .5em .1em;margin:0 .12em}
+#balken{width:min(70vw,420px);height:26px;transition:opacity .6s}
+#balken.weg{opacity:0}
+#los{min-height:1.6em;font-size:clamp(16px,1.7vw,20px);font-weight:650}
+#los.da{animation:atem 2.2s ease-in-out infinite}
+@keyframes atem{50%{opacity:.45}}
+#hinweis{position:fixed;left:50%;bottom:max(4.5vh,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:92vw;padding:.45em 1.1em;border-radius:999px;background:#fbf6eae6;color:#3a3140;text-align:center;opacity:0;transition:opacity .6s;pointer-events:none;box-shadow:0 1px 0 #3a314033}
+#hinweis.da{opacity:1}
+body.hand #hinweis{bottom:max(108px,calc(env(safe-area-inset-bottom) + 100px));max-width:min(92vw,520px)}
+@media(orientation:landscape){body.hand #hinweis{bottom:22px}}
+@media(max-height:430px){#start{gap:6px}#satz{font-size:16px}#balken{height:18px}}
+#blase{position:fixed;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .25s;will-change:transform}
+#name{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#2a203055}
+#name.da{display:flex}
+#name form{background:#f6efdf;padding:26px 30px 24px;border-radius:14px;box-shadow:0 18px 60px #1c102866;width:min(92vw,420px);text-align:center}
+#name label{display:block;font-size:20px;font-weight:650;margin-bottom:14px}
+#name input{width:100%;font:inherit;font-size:22px;text-align:center;color:inherit;padding:.4em .5em;border:0;border-bottom:3px solid #3a3140;background:#fffaf0;border-radius:6px 6px 0 0;outline:none;-webkit-user-select:text;user-select:text}
+#name small{display:block;margin:12px 0 16px;color:#6a5f6c;font-size:14px}
+button{font:inherit;color:#fffaf0;background:#4a3566;border:0;border-radius:10px;padding:.55em 1.4em;font-weight:650;cursor:pointer}
+button:focus-visible,#name input:focus-visible{outline:3px solid #e08a3c;outline-offset:2px}
+.finger{display:none;position:fixed;pointer-events:none}
+#stick{width:120px;height:120px;border-radius:50%;border:3px solid #fbf6eacc;box-shadow:0 0 0 1px #3a314040 inset,0 0 0 1px #3a314040}
+#stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#fbf6eacc;box-shadow:0 1px 6px #3a314066}
+#knopf{display:none;position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));width:66px;height:66px;border-radius:16px;padding:0;background:#7a4a26;box-shadow:0 0 0 3px #f0c465 inset,0 3px 12px #3a314080;touch-action:manipulation}
+#knopf::after{content:"";position:absolute;inset:14px;border-radius:3px;background:linear-gradient(#7db6ea 0 55%,#86b04e 55%)}
+body.hand #knopf.da{display:block}
+#halt{display:none;position:fixed;inset:0;align-items:center;justify-content:center;flex-direction:column;gap:18px;padding:24px;background:#ece4d5;text-align:center}
+#halt.da{display:flex}
+#halt p{margin:0;max-width:34em;font-size:19px}
+</style></head>
+<body>
+<canvas id="c" tabindex="0" aria-label="A painted world you can walk around in"></canvas>
+<canvas id="wand"></canvas>
+<canvas id="blase"></canvas>
+<div id="stick" class="finger"><i></i></div>
+<button id="knopf" type="button" aria-label="Frame this view"></button>
+<div id="hinweis" role="status"></div>
+<div id="start">
+  <canvas id="titel" width="1960" height="660" role="img" aria-label="Painted World"></canvas>
+  <p id="satz">An empty canvas. Where you walk, it paints itself.</p>
+  <p id="tasten"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk &nbsp; mouse look &nbsp; <kbd>Shift</kbd> faster &nbsp; <kbd>P</kbd> frame a picture &nbsp; <kbd>Q</kbd> quality</p>
+  <canvas id="balken" width="840" height="52"></canvas>
+  <p id="los">Stretching the canvas …</p>
+</div>
+<div id="name"><form autocomplete="off"><label for="feld">Sign your painting</label><input id="feld" type="text" maxlength="24" placeholder="your name" spellcheck="false" autocomplete="off" enterkeyhint="done"><small>Stays on this device. Leave it empty for no signature.</small><button type="submit">Frame it</button></form></div>
+<div id="halt"><p id="grund"></p><button id="neu" type="button">Try again</button></div>
+<noscript><p style="position:fixed;inset:0;margin:auto;height:3em;text-align:center">Painted World needs JavaScript to paint.</p></noscript>
+<script>
+// Plain script on purpose: it must be able to speak up even where nothing else runs.
+window.halt=function(t,k){document.getElementById('grund').textContent=t;document.getElementById('neu').style.display=k===false?'none':'';document.getElementById('halt').className='da'};
+document.getElementById('neu').onclick=function(){location.reload()};
+(function(){
+  if(location.protocol==='file:'){halt('This painting needs a small web server. Put the folder online, or start a local server in it, then open the page from there.',false);window.HALT=1;return}
+  var g=null;try{g=document.createElement('canvas').getContext('webgl2')}catch(e){}
+  if(!g||!('noModule' in document.createElement('script'))||!(window.HTMLScriptElement.supports&&HTMLScriptElement.supports('importmap'))){halt('Your browser cannot open this painting yet. It needs WebGL 2. An up to date Chrome, Edge, Firefox or Safari will do, with hardware acceleration switched on.',false);window.HALT=1}
+  else{var x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext()}
+})();
+</script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<script type="module" src="./start.js"></script>
+</body></html>
